@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invitación de Cumpleaños</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: "Segoe UI", "Segoe UI Light", Tahoma, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    touch-action: none; /* evita el scroll/zoom táctil mientras se juega con el botón */
+    -webkit-user-select: none;
+    user-select: none;
+    /* Fondo estilo Aero de Windows Vista/7: azul degradado con orbes de luz */
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 35%),
+      radial-gradient(circle at 80% 75%, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 30%),
+      linear-gradient(160deg, #dff0ff 0%, #a9d3f5 20%, #4f9ce8 45%, #1f6fc4 65%, #0b3f82 100%);
+  }
+
+  /* Orbes translúcidos flotando, típicos del fondo Aero */
+  .orbe {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.85), rgba(255,255,255,0.05) 60%, rgba(255,255,255,0) 70%);
+    filter: blur(1px);
+    pointer-events: none;
+  }
+  .orbe1 { width: 220px; height: 220px; top: 8%; left: 10%; opacity: 0.5; }
+  .orbe2 { width: 140px; height: 140px; bottom: 12%; right: 12%; opacity: 0.4; }
+  .orbe3 { width: 90px; height: 90px; top: 60%; left: 6%; opacity: 0.35; }
+
+  /* Tarjeta estilo cristal Aero */
+  .tarjeta {
+    position: relative;
+    z-index: 2;
+    width: 420px;
+    max-width: 90vw;
+    padding: 40px 36px 44px;
+    text-align: center;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.25) 40%, rgba(255,255,255,0.15) 100%);
+    border: 1px solid rgba(255,255,255,0.6);
+    box-shadow:
+      0 20px 45px rgba(10, 40, 80, 0.45),
+      inset 0 1px 0 rgba(255,255,255,0.9),
+      inset 0 -1px 0 rgba(255,255,255,0.2);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .globo {
+    font-size: 46px;
+    margin-bottom: 6px;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.25));
+  }
+
+  .titulo {
+    font-size: 24px;
+    font-weight: 600;
+    color: #0b2f5c;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+    margin-bottom: 34px;
+    line-height: 1.35;
+  }
+
+  .fila-botones {
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+  }
+
+  /* Botones tipo Aero: brillantes, degradados, con línea de luz superior */
+  .boton-aero {
+    min-width: 110px;
+    padding: 10px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    border-radius: 8px;
+    border: 1px solid rgba(0,0,0,0.15);
+    cursor: pointer;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.35);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.6),
+      inset 0 -10px 14px rgba(0,0,0,0.12),
+      0 3px 6px rgba(0,0,0,0.25);
+    transition: filter 0.15s ease, transform 0.1s ease;
+  }
+
+  .boton-si {
+    background: linear-gradient(180deg, #b8ecab 0%, #6fce55 40%, #3fae2f 60%, #2f8f22 100%);
+    position: relative;
+  }
+  .boton-si:hover {
+    filter: brightness(1.08);
+  }
+  .boton-si:active {
+    transform: translateY(1px);
+  }
+
+  .boton-no {
+    background: linear-gradient(180deg, #ffc2c2 0%, #ff7676 40%, #f13c3c 60%, #cc1f1f 100%);
+    position: relative;
+  }
+
+  /* Se aplica por JS apenas el mouse se acerca por primera vez: pasa a huir por toda la ventana.
+     El botón se saca del DOM de la tarjeta (ver JS) para que "fixed" quede relativo al viewport
+     y no a la tarjeta, que por su backdrop-filter actúa como contenedor de los fixed internos. */
+  .boton-no.volando {
+    position: fixed;
+    z-index: 9999;
+    margin: 0;
+  }
+
+  .pie {
+    margin-top: 22px;
+    font-size: 12px;
+    color: #0b2f5c;
+    opacity: 0.75;
+  }
+
+  .mensaje-final {
+    display: none;
+    font-size: 19px;
+    font-weight: 600;
+    color: #0b2f5c;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+    line-height: 1.5;
+  }
+
+  .oculto {
+    display: none !important;
+  }
+
+  /* ===== Adaptación a pantallas pequeñas (móviles) ===== */
+  @media (max-width: 480px) {
+    .tarjeta {
+      width: 100%;
+      max-width: 92vw;
+      padding: 28px 20px 32px;
+      border-radius: 16px;
+    }
+
+    .globo {
+      font-size: 38px;
+    }
+
+    .titulo {
+      font-size: 19px;
+      margin-bottom: 26px;
+    }
+
+    .fila-botones {
+      gap: 16px;
+    }
+
+    .boton-aero {
+      min-width: 92px;
+      padding: 12px 20px; /* alto >= 44px para un buen objetivo táctil */
+      font-size: 14px;
+    }
+
+    .pie {
+      font-size: 11px;
+      margin-top: 16px;
+    }
+
+    .mensaje-final {
+      font-size: 16px;
+    }
+  }
+
+  /* Pantallas muy pequeñas (móviles angostos) */
+  @media (max-width: 340px) {
+    .titulo {
+      font-size: 17px;
+    }
+
+    .boton-aero {
+      min-width: 80px;
+      padding: 11px 16px;
+      font-size: 13px;
+    }
+  }
+
+  /* Pantallas en horizontal de poca altura (móvil apaisado) */
+  @media (max-height: 420px) {
+    .tarjeta {
+      padding: 18px 24px 22px;
+    }
+
+    .globo {
+      font-size: 30px;
+      margin-bottom: 2px;
+    }
+
+    .titulo {
+      font-size: 17px;
+      margin-bottom: 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="orbe orbe1"></div>
+  <div class="orbe orbe2"></div>
+  <div class="orbe orbe3"></div>
+
+  <div class="tarjeta">
+    <div class="globo">🎂🎈</div>
+
+    <div id="contenidoPregunta">
+      <div class="titulo">¿Quieres venir a mi cumpleaños?</div>
+      <div class="fila-botones">
+        <button class="boton-aero boton-si" id="botonSi">Sí</button>
+        <button class="boton-aero boton-no" id="botonNo">No</button>
+      </div>
+    </div>
+
+    <div class="mensaje-final" id="mensajeFinal">
+      🎉 ¡Genial! Nos vemos en la fiesta 🎉
+    </div>
+  </div>
+
+  <script>
+    const botonNo = document.getElementById('botonNo');
+    const botonSi = document.getElementById('botonSi');
+    const contenidoPregunta = document.getElementById('contenidoPregunta');
+    const mensajeFinal = document.getElementById('mensajeFinal');
+
+    const distanciaEscape = 20; // px: distancia al borde del botón a partir de la cual huye
+    const intentosCandidatos = 12; // posiciones candidatas entre las que elige la más lejana al mouse
+    const margen = 12; // separación mínima con los bordes de la ventana
+
+
+    function activarModoFuga() {
+      if (botonNo.classList.contains('volando')) return;
+      const rect = botonNo.getBoundingClientRect();
+
+      // Se mueve como hijo directo de <body>: así deja de estar dentro de .tarjeta
+      // (que por su backdrop-filter se convierte en el contenedor de posicionamiento
+      // de cualquier descendiente "fixed"), y "fixed" queda relativo a la ventana real.
+      document.body.appendChild(botonNo);
+
+      botonNo.classList.add('volando');
+      botonNo.style.left = rect.left + 'px';
+      botonNo.style.top = rect.top + 'px';
+    }
+
+    function moverBotonLejosDe(mouseX, mouseY) {
+      activarModoFuga();
+
+      const anchoBoton = botonNo.offsetWidth;
+      const altoBoton = botonNo.offsetHeight;
+      const maxX = window.innerWidth - anchoBoton - margen;
+      const maxY = window.innerHeight - altoBoton - margen;
+
+      let mejorX = margen;
+      let mejorY = margen;
+      let mejorDistancia = -1;
+
+
+      for (let i = 0; i < intentosCandidatos; i++) {
+        const candidatoX = margen + Math.random() * (maxX - margen);
+        const candidatoY = margen + Math.random() * (maxY - margen);
+        const centroX = candidatoX + anchoBoton / 2;
+        const centroY = candidatoY + altoBoton / 2;
+
+        const dx = centroX - mouseX;
+        const dy = centroY - mouseY;
+        const distancia = Math.sqrt(dx * dx + dy * dy);
+
+        if (distancia > mejorDistancia) {
+          mejorDistancia = distancia;
+          mejorX = candidatoX;
+          mejorY = candidatoY;
+        }
+      }
+
+      botonNo.style.left = mejorX + 'px';
+      botonNo.style.top = mejorY + 'px';
+    }
+
+
+    function distanciaAlBoton(mouseX, mouseY) {
+      const rect = botonNo.getBoundingClientRect();
+      const dx = Math.max(rect.left - mouseX, 0, mouseX - rect.right);
+      const dy = Math.max(rect.top - mouseY, 0, mouseY - rect.bottom);
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+
+    document.addEventListener('mousemove', (e) => {
+      if (distanciaAlBoton(e.clientX, e.clientY) < distanciaEscape) {
+        moverBotonLejosDe(e.clientX, e.clientY);
+      }
+    });
+
+
+    botonNo.addEventListener('mouseenter', (e) => {
+      moverBotonLejosDe(e.clientX, e.clientY);
+    });
+
+    // --- Soporte táctil (móvil/tablet): no hay "hover", así que el dedo
+    // debe hacer huir el botón mientras se arrastra, y un toque directo
+    // sobre él jamás debe registrarse como un tap válido.
+    document.addEventListener('touchmove', (e) => {
+      const toque = e.touches[0];
+      if (!toque) return;
+      if (distanciaAlBoton(toque.clientX, toque.clientY) < distanciaEscape) {
+        moverBotonLejosDe(toque.clientX, toque.clientY);
+      }
+    }, { passive: true });
+
+    botonNo.addEventListener('touchstart', (e) => {
+      e.preventDefault(); // cancela el tap antes de que se convierta en click
+      const toque = e.touches[0];
+      moverBotonLejosDe(toque ? toque.clientX : -9999, toque ? toque.clientY : -9999);
+    }, { passive: false });
+
+
+    window.addEventListener('resize', () => {
+      if (botonNo.classList.contains('volando')) {
+        moverBotonLejosDe(-9999, -9999);
+      }
+    });
+
+    botonSi.addEventListener('click', () => {
+      contenidoPregunta.classList.add('oculto');
+      botonNo.classList.add('oculto'); // por si ya había sido reubicado fuera de la tarjeta
+      mensajeFinal.style.display = 'block';
+    });
+
+  </script>
+</body>
+</html>
+
