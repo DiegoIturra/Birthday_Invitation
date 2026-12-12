@@ -1,0 +1,7 @@
+# Lista de invitados en texto plano: solo sus hashes van en index.html
+invitados.txt
+
+.DS_Store
+
+# Instrucciones locales para Claude Code (no se publican)
+CLAUDE.md

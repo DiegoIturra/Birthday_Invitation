@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Invitación de Cumpleaños</title>
+<!-- Vista previa del enlace al compartirlo (WhatsApp, Telegram, etc.).
+     Para mostrar imagen: subir una de 1200×630 (p. ej. img/preview.png) y añadir
+     <meta property="og:image" content="https://<dominio>/img/preview.png"> con la URL absoluta. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="¿Vienes a mi cumpleaños? 🎂">
+<meta property="og:description" content="Abre la invitación y confirma tu asistencia 🎈">
+<meta name="description" content="Abre la invitación y confirma tu asistencia 🎈">
 <style>
   * {
     margin: 0;
@@ -136,7 +143,6 @@
   }
 
   .mensaje-final {
-    display: none;
     font-size: 19px;
     font-weight: 600;
     color: #0b2f5c;
@@ -146,6 +152,144 @@
 
   .oculto {
     display: none !important;
+  }
+
+  /* ===== Paso de confirmación: pedir el nombre ===== */
+  .titulo-nombre {
+    margin-bottom: 18px;
+  }
+
+  .campo-nombre {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    font-family: inherit;
+    font-size: 16px; /* >= 16px evita el zoom automático de iOS al enfocar */
+    color: #0b2f5c;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.85);
+    background: rgba(255,255,255,0.75);
+    box-shadow: inset 0 1px 3px rgba(10, 40, 80, 0.25);
+    outline: none;
+    /* body tiene user-select: none; sin esto iOS Safari puede no dejar escribir */
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .campo-nombre:focus {
+    border-color: #4f9ce8;
+    box-shadow: inset 0 1px 3px rgba(10, 40, 80, 0.25), 0 0 0 3px rgba(79, 156, 232, 0.45);
+  }
+
+  .boton-aero:disabled {
+    filter: grayscale(0.35) brightness(0.95);
+    cursor: default;
+  }
+
+  .aviso-error {
+    min-height: 1.2em;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #a01212;
+  }
+
+  .pista-nombre {
+    margin: -8px 0 14px;
+    font-size: 13px;
+    color: #0b2f5c;
+    opacity: 0.8;
+  }
+
+  /* ===== Pantalla final: mensaje + fotos ===== */
+  .tarjeta.tarjeta-final {
+    width: 560px;
+  }
+
+  .fila-fotos {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 20px;
+  }
+
+  /* flex-grow = ancho/alto de cada imagen (lo fija el JS al cargar), así ambas
+     quedan con la misma altura y repartiendo el ancho sin recortarse. */
+  .foto {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 3px solid rgba(255,255,255,0.85);
+    box-shadow: 0 8px 18px rgba(10, 40, 80, 0.35);
+  }
+
+  /* ===== Globos subiendo desde abajo ===== */
+  .cielo-globos {
+    position: fixed;
+    inset: 0;
+    z-index: 1; /* detrás de la tarjeta (z-index 2), se ven a través del cristal */
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* Contenedor: sube desde debajo de la pantalla hasta salir por arriba */
+  .globo-volador {
+    position: absolute;
+    bottom: -170px; /* parte fuera de la pantalla (globo + hilo) */
+    left: var(--x);
+    animation: subir var(--duracion) linear var(--retraso) infinite;
+  }
+
+  /* Cuerpo del globo: se balancea de lado a lado mientras sube */
+  .globo-cuerpo {
+    position: relative;
+    width: calc(46px * var(--escala));
+    height: calc(58px * var(--escala));
+    border-radius: 50% 50% 48% 52% / 58% 58% 42% 42%;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.75) 0 8%, rgba(255,255,255,0) 26%), var(--color);
+    box-shadow: inset -6px -8px 12px rgba(0,0,0,0.18);
+    animation: balancear var(--balanceo) ease-in-out infinite alternate;
+  }
+  /* Nudo */
+  .globo-cuerpo::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -5px;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-bottom: 7px solid var(--color);
+    border-top: 0;
+  }
+  /* Hilo */
+  .globo-cuerpo::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 1px;
+    height: calc(70px * var(--escala));
+    margin-top: 2px;
+    background: rgba(255,255,255,0.7);
+  }
+
+  @keyframes subir {
+    from { transform: translateY(0); }
+    to   { transform: translateY(calc(-100vh - 200px)); }
+  }
+
+  @keyframes balancear {
+    from { transform: translateX(-14px) rotate(-6deg); }
+    to   { transform: translateX(14px) rotate(6deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cielo-globos {
+      display: none;
+    }
   }
 
   /* ===== Adaptación a pantallas pequeñas (móviles) ===== */
@@ -214,6 +358,11 @@
       font-size: 17px;
       margin-bottom: 14px;
     }
+
+    .fila-fotos {
+      max-width: 340px;
+      margin: 12px auto 0;
+    }
   }
 </style>
 </head>
@@ -223,7 +372,9 @@
   <div class="orbe orbe2"></div>
   <div class="orbe orbe3"></div>
 
-  <div class="tarjeta">
+  <div class="cielo-globos" id="cieloGlobos" aria-hidden="true"></div>
+
+  <div class="tarjeta" id="tarjeta">
     <div class="globo">🎂🎈</div>
 
     <div id="contenidoPregunta">
@@ -234,16 +385,84 @@
       </div>
     </div>
 
-    <div class="mensaje-final" id="mensajeFinal">
-      🎉 ¡Genial! Nos vemos en la fiesta 🎉
+    <form id="contenidoNombre" class="oculto" novalidate autocomplete="off">
+      <div class="titulo titulo-nombre">¡Qué bien! ¿Cómo te llamas?</div>
+      <div class="pista-nombre">Escribe tu nombre y apellido, así no te confundimos con otra persona 😉</div>
+      <input class="campo-nombre" id="campoNombre" type="text" maxlength="60"
+             placeholder="Nombre y apellido" autocapitalize="words" enterkeyhint="send">
+      <button class="boton-aero boton-si" id="botonConfirmar" type="submit">Confirmar</button>
+      <div class="aviso-error" id="avisoError" role="alert"></div>
+    </form>
+
+    <div id="contenidoFinal" class="oculto">
+      <div class="mensaje-final" id="mensajeFinal">
+        🎉 ¡Genial! Nos vemos en la fiesta 🎉
+      </div>
+      <div class="fila-fotos">
+        <img class="foto" src="images/photo1.jpeg" alt="" decoding="async">
+        <img class="foto" src="images/photo2.jpeg" alt="" decoding="async">
+      </div>
     </div>
   </div>
 
   <script>
+    // ===== Configuración del registro (ver CLAUDE.md, "Registro de asistentes") =====
+    // URL de la implementación web del Apps Script de la planilla (apps-script/Codigo.gs).
+    // Mientras esté vacía, las confirmaciones NO se guardan (solo se avisa en la consola).
+    const URL_REGISTRO = 'https://script.google.com/macros/s/AKfycbwGyRJWKoFoVARgcTNoeCK6kIjeDAYqX7lIxE79SBdpk7tByRmQBFSPk3AJYC7DO_3AVw/exec'; // https://script.google.com/macros/s/<ID>/exec
+
+    // SHA-256 de cada nombre de invitado ya normalizado. Generar con:
+    //   node scripts/generar-hashes.mjs invitados.txt
+    const HASHES_INVITADOS = [
+      '764c4c7b78d6fd3b7bf72e531e81b2304ff57df646d084f9b4bdd51b8e350955',
+      'f5993adbdac93661f3539c6d79ae08de1fed48820ed8297b80598768dc9cbc62',
+      'a1c2d05656b9041ce76a61d23aef096635931217a5cf8b8dd4249cc067ee3ac7',
+      'a4012a1ab7acfb6b453becf72f46f823812d2c6403b1a5e0fdda167d68bf928d',
+      'b5a5bea4ff27eb4e567a851ad3950f88a62ad99380b4834851c334ce028a9138',
+      'd256120c36842bb11996944bc6cdeb7950d695ef3d3f70db9981dbf56fe835cf',
+      '81fb5a76461ebeb2ec02111678c98e796b951a25986f0a977ddf9fb6938fedd4',
+      '0ff87b356f0c980ceecb306a5864a20cfbad72760550d09470fe6e205585bf18',
+      'eddb9f0ce387fd4e5a4f552052254b2d3595b5932ac97995173534f0b1542880',
+      '8626183a00c2c15d41bb232726ac748502a5463840d9dd903fa939ee64deff23',
+      '87f164e8f1fbcaf3c957a0c9b2bde734236cb13b8d6dd6be0c8864c964556d5a',
+      'f498fe41660af22a96bb72743dd4de7190472490afb7b835e4980fd746293136',
+      'c83be290bc7c1b8121c93bb58beedac3b75d030f09cb6bd55005fc36d5b6480d',
+      '7644c4a14a57b667d7682e0318b73d499521b7798e1afe2c2de107954ffd3615',
+      'a12eee38243e9cbb62c5bb99021532cae306aa61725603a93eee5be017e6ddc9',
+      '7196085ac9b2f92156d39d4c82564ac5e3c255d0788f100397ab4612a130b6f1',
+      '032727c26101c6c828699e1d06fb8a81e5a78943a20ffcd6d08615f440abdeb2',
+      '48858ef3b922986748211bfa5af30254c216578875eda2aaa7af86ae6e182668',
+      '9baf3a40312f39849f46dad1040f2f039f1cffa1238c41e9db675315cfad39b6',
+      '45d7c42cb65265ae97c298d439c18e5293d6615a66627b382d04491113afd794',
+      '6661021be158e778546008c6a1e5606e23eddf5bdaa6c7f5550094195a81798d',
+      'a33c12cebb2b78d86b66fca2c563070aae40c772f1d10aa2ed149d9469fab3f9',
+      '548dcc741c70f262f96c4f62a72126bef0f227cfda05d372e8960e4c9ad5fb6f',
+      '22d37b0f83d81d6e6a15edb3cfd57f298b53d53a681546f58a4d45a7399f4f60',
+      '904294d8c54b1c63e40832fa1d95bcde534b310df6d42882ce4baf28f3e0184a',
+      'f3c2ce176290b0c384cb4881eb714f2db58f630c33863d91c9bedf58d36007db',
+      'b6598e838f350a97cb734eca208ce0cdc602dd60afbf65a3b8b65195cbd1a7fe',
+      'a410b5bf29327087f83e5a424c32316c8da82978be253494f15cb4be2aa76484',
+      '2fe4c4c9d4ed3cb1bdabe4b8c2040abc385ede0e68d641f2f982961c25124058',
+      '820562831a7f70ddd8cfdce9ae2e09489d7eb3a5968117bb9a00aebaf2b23a59',
+      'caebe74bf1852afb4c01433f98e81bfc139fbe49c1cbd6c62cb147683de4d35f',
+      'b25d8dae70e4de223ae376f3d6128cc1f61bea011b9e66767931325d28a19cc5',
+      'b7e507f7b30caff568e11c613de215eba2f861b8545ef8c30298fdf9ddcd97e8',
+      '384dac3368de6f658d7bc66e8fd4c8206b91c17a9084498948c7dd6e44d4a055',
+    ];
+
+    const CLAVE_CONFIRMADO = 'cumpleanos_confirmado'; // clave en localStorage
+
     const botonNo = document.getElementById('botonNo');
     const botonSi = document.getElementById('botonSi');
     const contenidoPregunta = document.getElementById('contenidoPregunta');
+    const contenidoNombre = document.getElementById('contenidoNombre');
+    const campoNombre = document.getElementById('campoNombre');
+    const botonConfirmar = document.getElementById('botonConfirmar');
+    const avisoError = document.getElementById('avisoError');
     const mensajeFinal = document.getElementById('mensajeFinal');
+    const contenidoFinal = document.getElementById('contenidoFinal');
+    const tarjeta = document.getElementById('tarjeta');
+    const cieloGlobos = document.getElementById('cieloGlobos');
 
     const distanciaEscape = 20; // px: distancia al borde del botón a partir de la cual huye
     const intentosCandidatos = 12; // posiciones candidatas entre las que elige la más lejana al mouse
@@ -342,11 +561,158 @@
       }
     });
 
+    // ===== Confirmación de asistencia =====
+
+    // Debe ser idéntica a normalizarNombre() de scripts/generar-hashes.mjs,
+    // o los hashes no coincidirán.
+    function normalizarNombre(texto) {
+      return texto
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '') // quita tildes y diéresis (ñ -> n)
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, ' ');
+    }
+
+    async function hashHex(texto) {
+      const bytes = new TextEncoder().encode(texto);
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // true / false, o null si el navegador no permite calcular el hash
+    // (crypto.subtle solo existe en HTTPS o localhost).
+    async function esInvitado(nombre) {
+      if (!window.crypto || !crypto.subtle) return null;
+      return HASHES_INVITADOS.includes(await hashHex(normalizarNombre(nombre)));
+    }
+
+    // Registra en la planilla y devuelve { resultado: 'registrado' | 'ya_registrado', nombre }.
+    // Para 'ya_registrado', nombre es el que quedó guardado la primera vez.
+    // "clave" es el nombre normalizado: el Apps Script la usa para detectar duplicados
+    // aunque cambien mayúsculas, tildes o espacios.
+    async function enviarConfirmacion(nombre, estado) {
+      if (!URL_REGISTRO) {
+        console.warn('URL_REGISTRO sin configurar: la confirmación no se guardó.', { nombre, estado });
+        return { resultado: 'registrado', nombre };
+      }
+      // Cuerpo urlencoded = petición "simple" (sin preflight CORS), que Apps Script acepta.
+      const respuesta = await fetch(URL_REGISTRO, {
+        method: 'POST',
+        body: new URLSearchParams({ nombre, estado, clave: normalizarNombre(nombre) }),
+      });
+      if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+      const datos = await respuesta.json();
+      if (datos.resultado !== 'registrado' && datos.resultado !== 'ya_registrado') {
+        throw new Error(datos.mensaje || 'Respuesta inesperada del registro');
+      }
+      return datos;
+    }
+
+    // yaRegistrado: true si ya había confirmado antes (este u otro dispositivo).
+    function mostrarMensajeFinal(nombre, yaRegistrado = false) {
+      contenidoPregunta.classList.add('oculto');
+      contenidoNombre.classList.add('oculto');
+      botonNo.classList.add('oculto'); // por si ya había sido reubicado fuera de la tarjeta
+      mensajeFinal.textContent = yaRegistrado
+        ? `👋 ${nombre}, ya confirmaste tu asistencia. ¡Nos vemos en la fiesta! 🎉`
+        : `🎉 ¡Genial, ${nombre}! Nos vemos en la fiesta 🎉`;
+      tarjeta.classList.add('tarjeta-final');
+      contenidoFinal.classList.remove('oculto');
+      lanzarGlobos();
+    }
+
+    // Cada foto reparte el ancho según su proporción (ancho/alto), así quedan con la
+    // misma altura sin recortarse, aunque se cambien por imágenes de otro tamaño.
+    function ajustarProporcionFoto(foto) {
+      if (foto.naturalWidth && foto.naturalHeight) {
+        foto.style.flexGrow = foto.naturalWidth / foto.naturalHeight;
+      }
+    }
+    document.querySelectorAll('.foto').forEach((foto) => {
+      if (foto.complete) ajustarProporcionFoto(foto);
+      foto.addEventListener('load', () => ajustarProporcionFoto(foto));
+    });
+
+    const COLORES_GLOBOS = ['#ff4d6d', '#ffbe0b', '#3a86ff', '#38b000', '#9d4edd', '#ff7b00', '#00bbf9', '#f15bb5'];
+    const CANTIDAD_GLOBOS = 22;
+
+    // Globos de colores que suben desde abajo, en bucle, detrás de la tarjeta.
+    function lanzarGlobos() {
+      if (cieloGlobos.childElementCount) return; // ya se lanzaron
+      const azar = (min, max) => min + Math.random() * (max - min);
+      for (let i = 0; i < CANTIDAD_GLOBOS; i++) {
+        const globo = document.createElement('div');
+        globo.className = 'globo-volador';
+        globo.style.setProperty('--x', `${azar(0, 95)}%`);
+        globo.style.setProperty('--color', COLORES_GLOBOS[i % COLORES_GLOBOS.length]);
+        globo.style.setProperty('--escala', azar(0.7, 1.3).toFixed(2));
+        globo.style.setProperty('--duracion', `${azar(7, 12).toFixed(1)}s`);
+        // los primeros salen casi de inmediato; el resto se reparte en el tiempo
+        globo.style.setProperty('--retraso', `${(i < 8 ? azar(0, 1.5) : azar(1, 9)).toFixed(1)}s`);
+
+        const cuerpo = document.createElement('div');
+        cuerpo.className = 'globo-cuerpo';
+        cuerpo.style.setProperty('--balanceo', `${azar(1.6, 3).toFixed(1)}s`);
+
+        globo.appendChild(cuerpo);
+        cieloGlobos.appendChild(globo);
+      }
+    }
+
+    function leerConfirmacionGuardada() {
+      try { return localStorage.getItem(CLAVE_CONFIRMADO); } catch { return null; }
+    }
+
+    function guardarConfirmacion(nombre) {
+      try { localStorage.setItem(CLAVE_CONFIRMADO, nombre); } catch { /* modo privado, etc. */ }
+    }
+
     botonSi.addEventListener('click', () => {
       contenidoPregunta.classList.add('oculto');
       botonNo.classList.add('oculto'); // por si ya había sido reubicado fuera de la tarjeta
-      mensajeFinal.style.display = 'block';
+      contenidoNombre.classList.remove('oculto');
+      campoNombre.focus();
     });
+
+    // El <form> hace que Enter también confirme.
+    contenidoNombre.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (botonConfirmar.disabled) return;
+
+      const nombre = campoNombre.value.trim().replace(/\s+/g, ' ');
+      if (nombre.length < 2) {
+        avisoError.textContent = 'Escribe tu nombre para confirmar.';
+        campoNombre.focus();
+        return;
+      }
+
+      avisoError.textContent = '';
+      botonConfirmar.disabled = true;
+      campoNombre.disabled = true;
+      botonConfirmar.textContent = 'Enviando…';
+
+      try {
+        const invitado = await esInvitado(nombre);
+        const estado = invitado === null ? 'Sin verificar' : (invitado ? 'Invitado' : 'No en lista');
+        const { resultado, nombre: nombreRegistrado } = await enviarConfirmacion(nombre, estado);
+        guardarConfirmacion(nombreRegistrado || nombre);
+        mostrarMensajeFinal(nombreRegistrado || nombre, resultado === 'ya_registrado');
+      } catch (error) {
+        console.error(error);
+        avisoError.textContent = 'No se pudo enviar, inténtalo de nuevo.';
+        botonConfirmar.disabled = false;
+        campoNombre.disabled = false;
+        botonConfirmar.textContent = 'Confirmar';
+      }
+    });
+
+    // Si ya confirmó desde este dispositivo, mostrar directamente "ya confirmaste"
+    // (evita registros duplicados al reabrir el enlace).
+    const confirmacionGuardada = leerConfirmacionGuardada();
+    if (confirmacionGuardada) {
+      mostrarMensajeFinal(confirmacionGuardada, true);
+    }
 
   </script>
 </body>
