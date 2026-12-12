@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 function normalizarNombre(texto) {
   return texto
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim()
     .replace(/\s+/g, ' ');
